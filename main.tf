@@ -3,17 +3,17 @@ resource "aws_vpc" "main" {
 }
 
 resource "aws_subnet" "public_sn" {
-  count = 3
-  vpc_id = aws_vpc.main.id
-  cidr_block = cidrsubnet("10.0.0.0/16", 8, count.index)
-  availability_zone = var.azs[count.index]
+  count                   = 3
+  vpc_id                  = aws_vpc.main.id
+  cidr_block              = cidrsubnet("10.0.0.0/16", 8, count.index)
+  availability_zone       = var.azs[count.index]
   map_public_ip_on_launch = true
 }
 
 resource "aws_subnet" "private_sn" {
-  count = 3
-  vpc_id = aws_vpc.main.id
-  cidr_block = cidrsubnet("10.0.0.0/16", 8, count.index + 3)
+  count             = 3
+  vpc_id            = aws_vpc.main.id
+  cidr_block        = cidrsubnet("10.0.0.0/16", 8, count.index + 3)
   availability_zone = var.azs[count.index]
 }
 
@@ -27,7 +27,7 @@ resource "aws_eip" "nat_eip" {
 
 resource "aws_nat_gateway" "nat" {
   allocation_id = aws_eip.nat_eip.id
-  subnet_id = aws_subnet.private_sn[0].id
+  subnet_id     = aws_subnet.private_sn[0].id
 }
 
 resource "aws_route_table" "public_rt" {
@@ -39,9 +39,9 @@ resource "aws_route_table" "public_rt" {
 }
 
 resource "aws_route_table_association" "publi_rt_assoc" {
-  count = 3
+  count          = 3
   route_table_id = aws_route_table.public_rt.id
-  subnet_id = aws_subnet.public_sn[count.index].id
+  subnet_id      = aws_subnet.public_sn[count.index].id
 }
 
 resource "aws_route_table" "private_rt" {
@@ -53,17 +53,17 @@ resource "aws_route_table" "private_rt" {
 }
 
 resource "aws_route_table_association" "private_rt_assoc" {
-  count = 3
+  count          = 3
   route_table_id = aws_route_table.private_rt.id
-  subnet_id = aws_subnet.private_sn[count.index].id
+  subnet_id      = aws_subnet.private_sn[count.index].id
 }
 
 resource "aws_instance" "private_ec2" {
-  count = 3
-  ami = "ami-0f559c3642608c138"
+  count         = 3
+  ami           = "ami-0f559c3642608c138"
   instance_type = "t3.micro"
-  subnet_id = aws_subnet.private_sn[count.index].id
-  user_data = <<-EOF
+  subnet_id     = aws_subnet.private_sn[count.index].id
+  user_data     = <<-EOF
               #!/bin/bash
               sudo apt update -y
               sudo apt install nginx -y
@@ -72,6 +72,6 @@ resource "aws_instance" "private_ec2" {
               EOF
 
   tags = {
-    Name =  "Private=instance-${count.index}"
+    Name = "Private=instance-${count.index}"
   }
 }
